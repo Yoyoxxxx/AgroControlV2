@@ -1,6 +1,18 @@
 import { type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Home, Sprout, Truck, Users, LogOut, X, Leaf } from 'lucide-react';
+import {
+  Home,
+  Sprout,
+  Layers,
+  Warehouse,
+  PackageCheck,
+  Truck,
+  Building2,
+  Users,
+  LogOut,
+  X,
+  Leaf,
+} from 'lucide-react';
 import { useAgroData } from '../../hooks/useAgroData';
 
 export interface NavItem {
@@ -14,7 +26,7 @@ interface SidebarProps {
   onClose: () => void;
 }
 
-const navItems: NavItem[] = [
+const navOperaciones: NavItem[] = [
   {
     label: 'Inicio',
     path: '/home',
@@ -23,12 +35,35 @@ const navItems: NavItem[] = [
   {
     label: 'Entregas',
     path: '/entregas',
-    icon: <Truck className="w-5 h-5" />,
+    icon: <PackageCheck className="w-5 h-5" />,
   },
   {
-    label: 'Cultivos',
+    label: 'Inventario',
+    path: '/inventario',
+    icon: <Warehouse className="w-5 h-5" />,
+  },
+  {
+    label: 'Lotes',
+    path: '/lotes',
+    icon: <Layers className="w-5 h-5" />,
+  },
+  {
+    label: 'Productos',
     path: '/cultivos',
     icon: <Sprout className="w-5 h-5" />,
+  },
+];
+
+const navDirectorios: NavItem[] = [
+  {
+    label: 'Empresas',
+    path: '/empresas',
+    icon: <Building2 className="w-5 h-5" />,
+  },
+  {
+    label: 'Transportistas',
+    path: '/transportistas',
+    icon: <Truck className="w-5 h-5" />,
   },
   {
     label: 'Personal',
@@ -45,6 +80,25 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     await cerrarSesion();
     navigate('/login');
   };
+
+  const renderLinks = (items: NavItem[]) =>
+    items.map((item) => (
+      <NavLink
+        key={item.path}
+        to={item.path}
+        onClick={onClose}
+        className={({ isActive }) =>
+          `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+            isActive
+              ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-950/30'
+              : 'text-emerald-100/75 hover:bg-white/8 hover:text-white'
+          }`
+        }
+      >
+        {item.icon}
+        <span>{item.label}</span>
+      </NavLink>
+    ));
 
   return (
     <>
@@ -85,30 +139,20 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         </div>
 
         {/* Navegación */}
-        <div className="px-5 pt-6 pb-2">
-          <p className="px-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-300/60">
-            Menú Principal
-          </p>
-        </div>
+        <nav className="flex-1 px-3.5 py-5 space-y-5 overflow-y-auto">
+          <div>
+            <p className="px-3.5 pb-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-300/60">
+              Operaciones
+            </p>
+            <div className="space-y-1">{renderLinks(navOperaciones)}</div>
+          </div>
 
-        <nav className="flex-1 px-3.5 space-y-1.5 overflow-y-auto">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              onClick={onClose}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all ${
-                  isActive
-                    ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-950/30'
-                    : 'text-emerald-100/75 hover:bg-white/8 hover:text-white'
-                }`
-              }
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </NavLink>
-          ))}
+          <div>
+            <p className="px-3.5 pb-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-300/60">
+              Directorios
+            </p>
+            <div className="space-y-1">{renderLinks(navDirectorios)}</div>
+          </div>
         </nav>
 
         {/* Cerrar sesión */}

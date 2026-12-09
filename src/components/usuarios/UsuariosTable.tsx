@@ -1,9 +1,9 @@
 import { Users, Mail, Phone, Pencil, Trash2 } from 'lucide-react';
-import type { TabUsuario } from '../../types/agro';
+import type { TbUsuarios } from '../../types/agro';
 
 interface UsuariosTableProps {
-  usuarios: TabUsuario[];
-  onEditUsuario: (usuario: TabUsuario) => void;
+  usuarios: TbUsuarios[];
+  onEditUsuario: (usuario: TbUsuarios) => void;
   onDeleteUsuario: (cedUsuario: string) => void;
 }
 
@@ -37,7 +37,7 @@ export function UsuariosTable({
           Sin personal encontrado
         </h3>
         <p className="text-sm text-slate-500 mt-1">
-          Registra un nuevo miembro del personal para asignarle entregas.
+          Registra un nuevo miembro del personal para gestionar inventario y entregas.
         </p>
       </div>
     );
@@ -60,8 +60,8 @@ export function UsuariosTable({
           </thead>
           <tbody className="divide-y divide-slate-100 text-sm">
             {usuarios.map((u) => {
-              const rol = rolLabel[u.TipUsuario] ?? {
-                label: u.TipUsuario || 'Personal',
+              const rol = rolLabel[u.TipUsu] ?? {
+                label: u.TipUsu || 'Personal',
                 style: 'bg-slate-100 text-slate-700 border-slate-200',
               };
 
@@ -73,11 +73,11 @@ export function UsuariosTable({
                   <td className="py-4 px-5 font-semibold text-slate-900">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-100 to-teal-100 text-emerald-800 font-bold text-xs flex items-center justify-center shrink-0">
-                        {u.NombUsuario?.[0] ?? 'U'}
-                        {u.ApeUsuario?.[0] ?? ''}
+                        {u.NomUsu?.[0] ?? 'U'}
+                        {u.ApeUsu?.[0] ?? ''}
                       </div>
                       <span>
-                        {u.NombUsuario} {u.ApeUsuario}
+                        {u.NomUsu} {u.ApeUsu}
                       </span>
                     </div>
                   </td>
@@ -87,13 +87,13 @@ export function UsuariosTable({
                   <td className="py-4 px-5 text-slate-600 text-xs whitespace-nowrap">
                     <div className="inline-flex items-center gap-1.5">
                       <Phone className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{u.TlfUsuario}</span>
+                      <span>{u.NumTelf}</span>
                     </div>
                   </td>
                   <td className="py-4 px-5 text-slate-600 text-xs">
                     <div className="inline-flex items-center gap-1.5">
                       <Mail className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{u.EmailUsuario}</span>
+                      <span>{u.emailUsu}</span>
                     </div>
                   </td>
                   <td className="py-4 px-5 whitespace-nowrap">

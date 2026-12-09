@@ -9,7 +9,7 @@ export function ProtectedRoute() {
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="flex items-center gap-3 text-sm font-semibold text-emerald-800">
           <span className="w-3 h-3 rounded-full bg-emerald-600 animate-ping" />
-          <span>Verificando sesión en Supabase...</span>
+          <span>Verificando sesión...</span>
         </div>
       </div>
     );

@@ -6,28 +6,54 @@ import {
   Truck,
   Sprout,
   Users,
-  UserCheck,
+  Building2,
+  Warehouse,
   CalendarClock,
+  Layers,
 } from 'lucide-react';
 import { useAgroData } from '../../hooks/useAgroData';
 import { StatCard } from '../../components/ui/StatCard';
 import { EntregaFormModal } from '../../components/entregas/EntregaFormModal';
+import { parseCantidadInventario } from '../../types/agro';
 
 export function HomePage() {
-  const { productos, entregas, usuarios, usuarioActual, registrarEntrega } =
-    useAgroData();
+  const {
+    productos,
+    lotes,
+    inventario,
+    entregas,
+    usuarios,
+    empresas,
+    transportistas,
+    usuarioActual,
+    registrarEntrega,
+  } = useAgroData();
   const [isEntregaModalOpen, setIsEntregaModalOpen] = useState(false);
   const [hoy] = useState(() => new Date().toISOString().slice(0, 10));
+
   const entregasHoy = entregas.filter((e) =>
-    e.FechEntrega?.startsWith(hoy)
+    e.FecEntr?.startsWith(hoy)
   ).length;
 
-  const getNombreProducto = (codProducto: string) =>
-    productos.find((p) => p.CodProducto === codProducto)?.NombProducto ??
-    'Cultivo';
+  const empresasActivas = empresas.filter(
+    (e) => (e.stsEmp || 'A').toUpperCase() !== 'I'
+  ).length;
+  const transportistasActivos = transportistas.filter(
+    (t) => (t.stsTran || 'A').toUpperCase() !== 'I'
+  ).length;
 
-  const getMedidaProducto = (codProducto: string) =>
-    productos.find((p) => p.CodProducto === codProducto)?.MedProducto ?? '';
+  const getNombreProducto = (codProd: string) =>
+    productos.find((p) => p.CodProd === codProd)?.NomProd ?? 'Producto';
+
+  const getMedidaProducto = (codProd: string) =>
+    productos.find((p) => p.CodProd === codProd)?.TipMed ?? '';
+
+  const getNombreEmpresa = (codDoc: string) =>
+    empresas.find((e) => e.CodDoc === codDoc)?.NomEmp ?? codDoc;
+
+  const getNombreTransportista = (cedTranspor: string) =>
+    transportistas.find((t) => t.CedTranspor === cedTranspor)?.NomTransp ??
+    cedTranspor;
 
   return (
     <div className="space-y-6">
@@ -38,10 +64,11 @@ export function HomePage() {
             Gestión de Operaciones
           </span>
           <h2 className="text-2xl font-bold tracking-tight">
-            Hola, {usuarioActual.NombUsuario} {usuarioActual.ApeUsuario}
+            Hola, {usuarioActual.NomUsu} {usuarioActual.ApeUsu}
           </h2>
           <p className="text-sm text-emerald-100/80 mt-1 max-w-xl">
-            Supervisa el inventario de cosechas y registra las entregas de productos asignadas al personal de campo.
+            Supervisa productos, lotes, inventario en almacén, empresas clientes,
+            transportistas y despachos desde un solo panel.
           </p>
         </div>
 
@@ -65,11 +92,18 @@ export function HomePage() {
           accent="emerald"
         />
         <StatCard
-          title="Cultivos en Stock"
-          value={String(productos.length)}
-          subtitle="Rubros disponibles"
-          icon={<Sprout className="w-5 h-5" />}
+          title="Inventario y Lotes"
+          value={String(inventario.length)}
+          subtitle={`${lotes.length} lotes · ${productos.length} productos`}
+          icon={<Warehouse className="w-5 h-5" />}
           accent="blue"
+        />
+        <StatCard
+          title="Empresas y Transporte"
+          value={`${empresasActivas} / ${transportistasActivos}`}
+          subtitle={`${empresas.length} empresas · ${transportistas.length} transportistas`}
+          icon={<Building2 className="w-5 h-5" />}
+          accent="amber"
         />
         <StatCard
           title="Personal Registrado"
@@ -77,15 +111,6 @@ export function HomePage() {
           subtitle="Activos en directorio"
           icon={<Users className="w-5 h-5" />}
           accent="violet"
-        />
-        <StatCard
-          title="Última Recepción"
-          value={entregas[0]?.NombRecib ?? '—'}
-          subtitle={
-            entregas[0] ? `C.I. ${entregas[0].CedRecib}` : 'Sin entregas aún'
-          }
-          icon={<UserCheck className="w-5 h-5" />}
-          accent="amber"
         />
       </div>
 
@@ -100,7 +125,7 @@ export function HomePage() {
               </div>
               <div>
                 <h3 className="text-sm font-bold text-slate-900">
-                  Entregas Recientes al Personal
+                  Entregas Recientes
                 </h3>
                 <p className="text-xs text-slate-400">
                   Últimos despachos registrados
@@ -117,88 +142,114 @@ export function HomePage() {
           </div>
 
           <div className="divide-y divide-slate-100 text-sm">
-            {entregas.slice(0, 5).map((entrega) => (
-              <div
-                key={entrega.CodEntregas}
-                className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-emerald-50/30 transition-colors"
-              >
-                <div className="flex items-start gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/60 flex items-center justify-center shrink-0 mt-0.5">
-                    <Sprout className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-slate-900">
-                        {getNombreProducto(entrega.CodProducto)}
-                      </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                        {entrega.CantEntrega.toFixed(2)}{' '}
-                        {getMedidaProducto(entrega.CodProducto)}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-500 mt-1">
-                      Recibe:{' '}
-                      <span className="text-slate-800 font-semibold">
-                        {entrega.NombRecib}
-                      </span>{' '}
-                      (C.I. {entrega.CedRecib}) · Transporte:{' '}
-                      <span className="text-slate-700 font-medium">
-                        {entrega.NombTransporte}
-                      </span>
-                    </p>
-                  </div>
-                </div>
-
-                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 shrink-0 pl-13 sm:pl-0">
-                  <CalendarClock className="w-3.5 h-3.5" />
-                  <span>
-                    {entrega.FechEntrega
-                      ? new Date(entrega.FechEntrega).toLocaleDateString()
-                      : '—'}
-                  </span>
-                </div>
+            {entregas.length === 0 ? (
+              <div className="px-6 py-10 text-center text-xs text-slate-400">
+                Aún no se han registrado entregas.
               </div>
-            ))}
+            ) : (
+              entregas.slice(0, 5).map((entrega) => (
+                <div
+                  key={entrega.CodEntr}
+                  className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-emerald-50/30 transition-colors"
+                >
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/60 flex items-center justify-center shrink-0 mt-0.5">
+                      <Sprout className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold text-slate-900">
+                          {getNombreProducto(entrega.CodProd)}
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                          {entrega.CantEntr.toFixed(2)}{' '}
+                          {getMedidaProducto(entrega.CodProd)}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Empresa:{' '}
+                        <span className="text-slate-800 font-semibold">
+                          {getNombreEmpresa(entrega.CodDoc)}
+                        </span>{' '}
+                        · Transporte:{' '}
+                        <span className="text-slate-700 font-medium">
+                          {getNombreTransportista(entrega.CedTranspor)}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 shrink-0 pl-13 sm:pl-0">
+                    <CalendarClock className="w-3.5 h-3.5" />
+                    <span>
+                      {entrega.FecEntr || '—'}
+                      {entrega.HoraEntr
+                        ? ` · ${entrega.HoraEntr.slice(0, 5)}`
+                        : ''}
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
 
-        {/* Disponibilidad de Cultivos */}
+        {/* Stock en Inventario */}
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-slate-900">
-                Disponibilidad de Cultivos
+                Stock en Inventario
               </h3>
-              <p className="text-xs text-slate-400">Stock actual en almacén</p>
+              <p className="text-xs text-slate-400">
+                Existencias actuales por lote
+              </p>
             </div>
             <Link
-              to="/cultivos"
+              to="/inventario"
               className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
             >
-              <span>Inventario</span>
+              <span>Ver todo</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
           <div className="divide-y divide-slate-100 text-sm">
-            {productos.map((prod) => (
-              <div
-                key={prod.CodProducto}
-                className="px-6 py-3.5 flex items-center justify-between hover:bg-slate-50/70 transition-colors"
-              >
-                <div className="min-w-0 pr-3">
-                  <p className="font-semibold text-slate-800 truncate">
-                    {prod.NombProducto}
-                  </p>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    C.I. Resp: {prod.CedUsuario}
-                  </p>
-                </div>
-                <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80 shrink-0">
-                  {prod.CantProducto.toFixed(2)} {prod.MedProducto}
-                </span>
+            {inventario.length === 0 ? (
+              <div className="px-6 py-10 text-center text-xs text-slate-400">
+                Sin registros de inventario disponibles.
               </div>
-            ))}
+            ) : (
+              inventario.slice(0, 6).map((inv) => {
+                const lote = lotes.find((l) => l.CodLot === inv.CodLot);
+                const prod = productos.find(
+                  (p) => p.CodProd === lote?.CodProd
+                );
+                const cant = parseCantidadInventario(inv.CantPro);
+
+                return (
+                  <div
+                    key={inv.CodInv}
+                    className="px-6 py-3.5 flex items-center justify-between hover:bg-slate-50/70 transition-colors"
+                  >
+                    <div className="min-w-0 pr-3">
+                      <p className="font-semibold text-slate-800 truncate flex items-center gap-1.5">
+                        <Layers className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <span className="truncate">
+                          {lote?.NomProd || prod?.NomProd || 'Lote'}
+                        </span>
+                      </p>
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        Lote #{inv.CodLot.slice(0, 6)} · Resp. {inv.CedUsuario}
+                      </p>
+                    </div>
+                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80 shrink-0">
+                      {cant.toFixed(2)} {prod?.TipMed ?? ''}
+                    </span>
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
       </div>
@@ -208,7 +259,11 @@ export function HomePage() {
         onClose={() => setIsEntregaModalOpen(false)}
         onSave={registrarEntrega}
         productos={productos}
+        lotes={lotes}
+        inventario={inventario}
         usuarios={usuarios}
+        empresas={empresas}
+        transportistas={transportistas}
         cedulaUsuarioActual={usuarioActual.CedUsuario}
       />
     </div>

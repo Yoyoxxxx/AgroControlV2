@@ -26,3 +26,4 @@ dist-ssr
 *.sln
 *.sw?
 /AgroControl_app/
+.vercel

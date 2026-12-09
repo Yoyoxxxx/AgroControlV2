@@ -1,49 +1,45 @@
 import { supabase } from '../lib/supabase';
+import { sanitizarError } from '../lib/errorUtils';
 import type {
   ActualizarProductoInput,
   NuevoProductoInput,
-  TabProducto,
+  TbProducto,
 } from '../types/agro';
 
-const TABLE_NAME = 'TabProducto';
+const TABLE_NAME = 'tbProducto';
 
-const normalizarProducto = (raw: TabProducto): TabProducto => ({
-  ...raw,
-  CantProducto: Number(raw.CantProducto),
-});
-
-export async function listarProductos(): Promise<TabProducto[]> {
+export async function listarProductos(): Promise<TbProducto[]> {
   const { data, error } = await supabase
     .from(TABLE_NAME)
     .select('*')
-    .order('FechReg', { ascending: false });
+    .order('FecReg', { ascending: false });
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error(sanitizarError(error, 'Error al cargar productos.'));
   }
 
-  return (data ?? []).map((item) => normalizarProducto(item as TabProducto));
+  return (data ?? []) as TbProducto[];
 }
 
 export async function obtenerProductoPorCodigo(
-  codProducto: string
-): Promise<TabProducto | null> {
+  codProd: string
+): Promise<TbProducto | null> {
   const { data, error } = await supabase
     .from(TABLE_NAME)
     .select('*')
-    .eq('CodProducto', codProducto)
+    .eq('CodProd', codProd)
     .maybeSingle();
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error(sanitizarError(error, 'Error al consultar el producto.'));
   }
 
-  return data ? normalizarProducto(data as TabProducto) : null;
+  return (data as TbProducto | null) ?? null;
 }
 
 export async function crearProducto(
   input: NuevoProductoInput
-): Promise<TabProducto> {
+): Promise<TbProducto> {
   const { data, error } = await supabase
     .from(TABLE_NAME)
     .insert([input])
@@ -51,38 +47,39 @@ export async function crearProducto(
     .single();
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error(sanitizarError(error, 'No se pudo registrar el producto.'));
   }
 
-  return normalizarProducto(data as TabProducto);
+  return data as TbProducto;
 }
 
 export async function actualizarProducto(
-  codProducto: string,
+  codProd: string,
   cambios: ActualizarProductoInput
-): Promise<TabProducto> {
+): Promise<TbProducto> {
   const { data, error } = await supabase
     .from(TABLE_NAME)
     .update(cambios)
-    .eq('CodProducto', codProducto)
+    .eq('CodProd', codProd)
     .select()
     .single();
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error(
+      sanitizarError(error, 'No se pudo actualizar el producto.')
+    );
   }
 
-  return normalizarProducto(data as TabProducto);
+  return data as TbProducto;
 }
 
-export async function eliminarProducto(codProducto: string): Promise<void> {
+export async function eliminarProducto(codProd: string): Promise<void> {
   const { error } = await supabase
     .from(TABLE_NAME)
     .delete()
-    .eq('CodProducto', codProducto);
+    .eq('CodProd', codProd);
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error(sanitizarError(error, 'No se pudo eliminar el producto.'));
   }
 }
-

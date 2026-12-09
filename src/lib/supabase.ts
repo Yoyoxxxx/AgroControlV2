@@ -1,13 +1,23 @@
 import { createClient } from '@supabase/supabase-js';
-import type { TabEntregas, TabProducto, TabUsuario } from '../types/agro';
+import { sanitizarError } from './errorUtils';
+import type {
+  TbEmpresas,
+  TbEntregas,
+  TbInventario,
+  TbLote,
+  TbProducto,
+  TbTransportistas,
+  TbUsuarios,
+} from '../types/agro';
 
-const supabaseUrl =
-  import.meta.env.VITE_SUPABASE_URL ||
-  'https://rkiswweoeqfphwlmlrkw.supabase.co';
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
-const supabaseKey =
-  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-  'sb_publishable_JxfW8HEH1KR7r7IA07CAVQ_dUHcu_yz';
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error(
+    'Faltan variables de entorno VITE_SUPABASE_URL o VITE_SUPABASE_PUBLISHABLE_KEY.'
+  );
+}
 
 export const supabase = createClient(supabaseUrl, supabaseKey);
 
@@ -24,36 +34,84 @@ export const supabaseSinSesion = createClient(supabaseUrl, supabaseKey, {
 });
 
 export async function fetchAgroTablas() {
-  const [resUsuarios, resProductos, resEntregas] = await Promise.all([
+  const [
+    resUsuarios,
+    resTransportistas,
+    resEmpresas,
+    resProductos,
+    resLotes,
+    resInventario,
+    resEntregas,
+  ] = await Promise.all([
     supabase
-      .from('TabUsuario')
+      .from('tbUsuarios')
       .select('*')
-      .order('NombUsuario', { ascending: true }),
+      .order('NomUsu', { ascending: true }),
     supabase
-      .from('TabProducto')
+      .from('tbTransportistas')
       .select('*')
-      .order('FechReg', { ascending: false }),
+      .order('NomTransp', { ascending: true }),
     supabase
-      .from('TabEntregas')
+      .from('tbEmpresas')
       .select('*')
-      .order('FechEntrega', { ascending: false }),
+      .order('NomEmp', { ascending: true }),
+    supabase
+      .from('tbProducto')
+      .select('*')
+      .order('FecReg', { ascending: false }),
+    supabase
+      .from('tbLote')
+      .select('*')
+      .order('FecReg', { ascending: false }),
+    supabase
+      .from('tbInventario')
+      .select('*')
+      .order('FecReg', { ascending: false }),
+    supabase
+      .from('tbEntregas')
+      .select('*')
+      .order('FecEntr', { ascending: false }),
   ]);
 
-  const error =
-    resUsuarios.error?.message ||
-    resProductos.error?.message ||
-    resEntregas.error?.message ||
+  const rawError =
+    resUsuarios.error ||
+    resTransportistas.error ||
+    resEmpresas.error ||
+    resProductos.error ||
+    resLotes.error ||
+    resInventario.error ||
+    resEntregas.error ||
     null;
 
-  const usuarios = (resUsuarios.data ?? []) as TabUsuario[];
-  const productos = (resProductos.data ?? []).map((p) => ({
-    ...(p as TabProducto),
-    CantProducto: Number(p.CantProducto),
+  const error = rawError
+    ? sanitizarError(rawError, 'Error al sincronizar los datos.')
+    : null;
+
+  const usuarios = (resUsuarios.data ?? []) as TbUsuarios[];
+  const transportistas = (resTransportistas.data ?? []) as TbTransportistas[];
+  const empresas = (resEmpresas.data ?? []) as TbEmpresas[];
+  const productos = (resProductos.data ?? []) as TbProducto[];
+  const lotes = (resLotes.data ?? []).map((l) => ({
+    ...(l as TbLote),
+    LotTam: Number(l.LotTam ?? 0),
+  }));
+  const inventario = (resInventario.data ?? []).map((inv) => ({
+    ...(inv as TbInventario),
+    CantPro: String(inv.CantPro ?? '0'),
   }));
   const entregas = (resEntregas.data ?? []).map((e) => ({
-    ...(e as TabEntregas),
-    CantEntrega: Number(e.CantEntrega),
+    ...(e as TbEntregas),
+    CantEntr: Number(e.CantEntr ?? 0),
   }));
 
-  return { usuarios, productos, entregas, error };
+  return {
+    usuarios,
+    transportistas,
+    empresas,
+    productos,
+    lotes,
+    inventario,
+    entregas,
+    error,
+  };
 }

@@ -1,23 +1,52 @@
 import { X, CheckCircle2 } from 'lucide-react';
-import type { TabEntregas, TabProducto, TabUsuario } from '../../types/agro';
+import type {
+  TbEmpresas,
+  TbEntregas,
+  TbInventario,
+  TbLote,
+  TbProducto,
+  TbTransportistas,
+  TbUsuarios,
+} from '../../types/agro';
 
 interface EntregaDetailModalProps {
-  entrega: TabEntregas | null;
+  entrega: TbEntregas | null;
   onClose: () => void;
-  productos: TabProducto[];
-  usuarios: TabUsuario[];
+  productos: TbProducto[];
+  lotes: TbLote[];
+  inventario: TbInventario[];
+  usuarios: TbUsuarios[];
+  empresas: TbEmpresas[];
+  transportistas: TbTransportistas[];
 }
+
+const estadoTexto: Record<string, string> = {
+  E: 'Entregada',
+  P: 'Pendiente',
+  T: 'En Tránsito',
+  C: 'Cancelada',
+};
 
 export function EntregaDetailModal({
   entrega,
   onClose,
   productos,
+  lotes,
+  inventario,
   usuarios,
+  empresas,
+  transportistas,
 }: EntregaDetailModalProps) {
   if (!entrega) return null;
 
-  const producto = productos.find((p) => p.CodProducto === entrega.CodProducto);
+  const producto = productos.find((p) => p.CodProd === entrega.CodProd);
+  const inv = inventario.find((i) => i.CodInv === entrega.CodInv);
+  const lote = lotes.find((l) => l.CodLot === inv?.CodLot);
   const usuario = usuarios.find((u) => u.CedUsuario === entrega.CedUsuario);
+  const empresa = empresas.find((e) => e.CodDoc === entrega.CodDoc);
+  const transportista = transportistas.find(
+    (t) => t.CedTranspor === entrega.CedTranspor
+  );
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
@@ -48,20 +77,27 @@ export function EntregaDetailModal({
             <div className="flex justify-between text-xs">
               <span className="text-slate-500">N° de Operación:</span>
               <span className="font-mono font-semibold text-slate-800">
-                #{entrega.CodEntregas.slice(0, 12)}
+                #{entrega.CodEntr.slice(0, 12)}
               </span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-slate-500">Fecha de Entrega:</span>
+              <span className="text-slate-500">Fecha y Hora:</span>
               <span className="font-semibold text-slate-800">
-                {new Date(entrega.FechEntrega).toLocaleString()}
+                {entrega.FecEntr} · {entrega.HoraEntr?.slice(0, 5) ?? '—'}
               </span>
             </div>
-            {entrega.FechReg && (
+            <div className="flex justify-between text-xs">
+              <span className="text-slate-500">Estado:</span>
+              <span className="font-semibold text-emerald-800">
+                {estadoTexto[(entrega.stsEntre || 'E').toUpperCase()] ??
+                  entrega.stsEntre}
+              </span>
+            </div>
+            {entrega.FecCrea && (
               <div className="flex justify-between text-xs">
                 <span className="text-slate-500">Fecha de Emisión:</span>
                 <span className="text-slate-600">
-                  {new Date(entrega.FechReg).toLocaleString()}
+                  {new Date(entrega.FecCrea).toLocaleString()}
                 </span>
               </div>
             )}
@@ -71,24 +107,40 @@ export function EntregaDetailModal({
             <div className="pt-2.5 flex justify-between items-center">
               <span className="text-slate-500">Producto / Cultivo</span>
               <span className="font-bold text-slate-900">
-                {producto?.NombProducto ?? 'Cultivo'}
+                {producto?.NomProd ?? 'Producto'}
               </span>
+            </div>
+
+            <div className="pt-2.5 flex justify-between items-center">
+              <span className="text-slate-500">Inventario / Lote</span>
+              <div className="text-right">
+                <p className="font-mono text-xs font-semibold text-slate-800">
+                  Inv. #{entrega.CodInv?.slice(0, 8)}
+                </p>
+                {lote && (
+                  <p className="text-xs text-slate-500">
+                    Lote #{lote.CodLot.slice(0, 8)} (Tam. {lote.LotTam})
+                  </p>
+                )}
+              </div>
             </div>
 
             <div className="pt-2.5 flex justify-between items-center">
               <span className="text-slate-500">Cantidad Entregada</span>
               <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">
-                {entrega.CantEntrega.toFixed(2)} {producto?.MedProducto ?? ''}
+                {entrega.CantEntr.toFixed(2)} {producto?.TipMed ?? ''}
               </span>
             </div>
 
             <div className="pt-2.5 flex justify-between">
-              <span className="text-slate-500">Recibido por</span>
+              <span className="text-slate-500">Empresa Receptora</span>
               <div className="text-right">
                 <p className="font-semibold text-slate-900">
-                  {entrega.NombRecib}
+                  {empresa?.NomEmp ?? 'Empresa'}
                 </p>
-                <p className="text-xs text-slate-500">C.I. {entrega.CedRecib}</p>
+                <p className="text-xs text-slate-500 font-mono">
+                  {entrega.CodDoc}
+                </p>
               </div>
             </div>
 
@@ -96,10 +148,10 @@ export function EntregaDetailModal({
               <span className="text-slate-500">Transportista</span>
               <div className="text-right">
                 <p className="font-semibold text-slate-900">
-                  {entrega.NombTransporte}
+                  {transportista?.NomTransp ?? 'Transportista'}
                 </p>
                 <p className="text-xs text-slate-500">
-                  C.I. {entrega.CedTransporte}
+                  C.I. {entrega.CedTranspor}
                 </p>
               </div>
             </div>
@@ -109,7 +161,7 @@ export function EntregaDetailModal({
               <div className="text-right">
                 <p className="font-semibold text-slate-900">
                   {usuario
-                    ? `${usuario.NombUsuario} ${usuario.ApeUsuario}`
+                    ? `${usuario.NomUsu} ${usuario.ApeUsu}`
                     : 'Usuario'}
                 </p>
                 <p className="text-xs text-slate-500">

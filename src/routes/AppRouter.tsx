@@ -6,6 +6,10 @@ import { LoginPage } from '../pages/auth/LoginPage';
 import { HomePage } from '../pages/home/HomePage';
 import { EntregasPage } from '../pages/entregas/EntregasPage';
 import { CultivosPage } from '../pages/cultivos/CultivosPage';
+import { LotesPage } from '../pages/lotes/LotesPage';
+import { InventarioPage } from '../pages/inventario/InventarioPage';
+import { EmpresasPage } from '../pages/empresas/EmpresasPage';
+import { TransportistasPage } from '../pages/transportistas/TransportistasPage';
 import { UsuariosPage } from '../pages/usuarios/UsuariosPage';
 import { ProtectedRoute } from './ProtectedRoute';
 
@@ -24,7 +28,12 @@ export function AppRouter() {
             <Route element={<MainLayout />}>
               <Route path="/home" element={<HomePage />} />
               <Route path="/entregas" element={<EntregasPage />} />
+              <Route path="/inventario" element={<InventarioPage />} />
+              <Route path="/lotes" element={<LotesPage />} />
               <Route path="/cultivos" element={<CultivosPage />} />
+              <Route path="/productos" element={<Navigate to="/cultivos" replace />} />
+              <Route path="/empresas" element={<EmpresasPage />} />
+              <Route path="/transportistas" element={<TransportistasPage />} />
               <Route path="/usuarios" element={<UsuariosPage />} />
             </Route>
           </Route>

@@ -15,8 +15,8 @@ export function Header({ onOpenSidebar }: HeaderProps) {
   const { usuarioActual, session, loading, error, recargarDatos } =
     useAgroData();
 
-  const iniciales = `${usuarioActual.NombUsuario?.[0] ?? 'U'}${
-    usuarioActual.ApeUsuario?.[0] ?? ''
+  const iniciales = `${usuarioActual.NomUsu?.[0] ?? 'U'}${
+    usuarioActual.ApeUsu?.[0] ?? ''
   }`.toUpperCase();
 
   return (
@@ -43,7 +43,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
               }`}
             />
             <span>
-              {loading ? 'Sincronizando...' : 'Conectado a Supabase'}
+              {loading ? 'Sincronizando...' : 'Sistema en línea'}
             </span>
           </div>
         )}
@@ -52,7 +52,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
           type="button"
           onClick={() => void recargarDatos()}
           disabled={loading}
-          title="Sincronizar datos con Supabase"
+          title="Sincronizar datos"
           className="p-2 rounded-xl text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer disabled:opacity-50"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -62,13 +62,13 @@ export function Header({ onOpenSidebar }: HeaderProps) {
       <div className="flex items-center gap-3.5">
         <div className="text-right hidden sm:block">
           <p className="text-sm font-semibold text-slate-800 leading-tight">
-            {usuarioActual.NombUsuario} {usuarioActual.ApeUsuario}
+            {usuarioActual.NomUsu} {usuarioActual.ApeUsu}
           </p>
           <p className="text-xs text-slate-500 flex items-center justify-end gap-1 mt-0.5">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
             <span>
               {session?.user?.email ??
-                rolNombre[usuarioActual.TipUsuario] ??
+                rolNombre[usuarioActual.TipUsu] ??
                 'Usuario'}
             </span>
           </p>

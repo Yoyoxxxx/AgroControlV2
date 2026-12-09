@@ -1,79 +1,103 @@
 import { supabase } from '../lib/supabase';
+import { sanitizarError } from '../lib/errorUtils';
 import { obtenerUsuarioPorEmail } from './usuariosService';
-import type { TabUsuario } from '../types/agro';
 
 /**
- * Iniciar sesión con correo y contraseña validando que exista en TabUsuario
+ * Iniciar sesión con correo y contraseña.
+ * Primero autentica contra Supabase Auth (sin consultar la base de datos antes de autenticar)
+ * y luego verifica la autorización del perfil ya con sesión válida.
  */
 export async function loginConCorreoYClave(email: string, password: string) {
-  const cleanEmail = email.trim();
+  const cleanEmail = email.trim().toLowerCase();
 
-  // 1. Verificar que el correo exista en TabUsuario
-  const perfilTabUsuario = await obtenerUsuarioPorEmail(cleanEmail);
-  if (!perfilTabUsuario) {
-    throw new Error(
-      'Este correo no existe en TabUsuario. Solo el personal registrado en la tabla TabUsuario tiene acceso.'
-    );
-  }
-
-  // 2. Autenticar en Supabase Auth
   const { data, error } = await supabase.auth.signInWithPassword({
     email: cleanEmail,
     password,
   });
 
-  if (error) {
-    throw new Error(error.message);
+  if (error || !data.session) {
+    throw new Error(
+      sanitizarError(error, 'Correo electrónico o contraseña incorrectos.')
+    );
   }
 
-  return { ...data, perfilTabUsuario };
+  // Ya autenticado, verificar que el usuario exista en el directorio autorizado
+  try {
+    const perfilAutorizado = await obtenerUsuarioPorEmail(cleanEmail);
+    if (!perfilAutorizado) {
+      await supabase.auth.signOut();
+      throw new Error('No tienes autorización para acceder al sistema.');
+    }
+  } catch (err) {
+    await supabase.auth.signOut();
+    if (
+      err instanceof Error &&
+      err.message === 'No tienes autorización para acceder al sistema.'
+    ) {
+      throw err;
+    }
+    throw new Error('No se pudo verificar tu acceso. Intenta nuevamente.');
+  }
+
+  return data;
 }
 
 /**
- * Registrar contraseña en Supabase Auth únicamente si el correo ya existe en TabUsuario,
- * vinculando los metadatos del registro de TabUsuario con la cuenta de Auth.
+ * Verifica si un correo está autorizado para activar acceso usando la función RPC segura
+ * (que retorna solo un booleano sin exponer datos personales).
+ */
+async function verificarCorreoAutorizado(cleanEmail: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc('fn_correo_autorizado', {
+    p_email: cleanEmail,
+  });
+
+  if (!error && typeof data === 'boolean') {
+    return data;
+  }
+
+  // Fallback seguro si el administrador aún no ejecutó el script SQL actualizado
+  try {
+    const perfil = await obtenerUsuarioPorEmail(cleanEmail);
+    return Boolean(perfil);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Activa contraseña de acceso en Supabase Auth para personal autorizado,
+ * sin revelar datos personales ni nombres internos de tablas.
  */
 export async function registrarConCorreoYClave(
   email: string,
   password: string
 ): Promise<{
   session: Awaited<ReturnType<typeof supabase.auth.signUp>>['data']['session'];
-  user: Awaited<ReturnType<typeof supabase.auth.signUp>>['data']['user'];
-  perfilTabUsuario: TabUsuario;
 }> {
-  const cleanEmail = email.trim();
+  const cleanEmail = email.trim().toLowerCase();
 
-  // 1. Validar que el correo ya esté registrado en TabUsuario
-  const perfilTabUsuario = await obtenerUsuarioPorEmail(cleanEmail);
-  if (!perfilTabUsuario) {
+  const autorizado = await verificarCorreoAutorizado(cleanEmail);
+  if (!autorizado) {
     throw new Error(
-      'El correo ingresado no está registrado en TabUsuario. Primero debe existir en TabUsuario para poder crear su contraseña.'
+      'No se pudo activar la cuenta. Verifica el correo ingresado o contacta al administrador.'
     );
   }
 
-  // 2. Crear usuario en Supabase Auth vinculado a los datos de TabUsuario
   const { data, error } = await supabase.auth.signUp({
     email: cleanEmail,
     password,
-    options: {
-      data: {
-        CedUsuario: perfilTabUsuario.CedUsuario,
-        NombUsuario: perfilTabUsuario.NombUsuario,
-        ApeUsuario: perfilTabUsuario.ApeUsuario,
-        TipUsuario: perfilTabUsuario.TipUsuario,
-      },
-    },
   });
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error(
+      sanitizarError(
+        error,
+        'No se pudo activar la cuenta. Intenta nuevamente.'
+      )
+    );
   }
 
-  return {
-    session: data.session,
-    user: data.user,
-    perfilTabUsuario,
-  };
+  return { session: data.session };
 }
 
 /**
@@ -82,7 +106,7 @@ export async function registrarConCorreoYClave(
 export async function cerrarSesionSupabase() {
   const { error } = await supabase.auth.signOut();
   if (error) {
-    throw new Error(error.message);
+    throw new Error(sanitizarError(error, 'Error al cerrar sesión.'));
   }
 }
 
@@ -92,7 +116,7 @@ export async function cerrarSesionSupabase() {
 export async function obtenerSesionActual() {
   const { data, error } = await supabase.auth.getSession();
   if (error) {
-    throw new Error(error.message);
+    throw new Error(sanitizarError(error, 'Error al verificar la sesión.'));
   }
   return data.session;
 }

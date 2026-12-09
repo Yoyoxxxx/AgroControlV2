@@ -1,71 +1,73 @@
 import { type FormEvent, useState } from 'react';
 import { X, Sprout } from 'lucide-react';
-import type {
-  NuevoProductoInput,
-  TabProducto,
-  TabUsuario,
-} from '../../types/agro';
+import {
+  fromDateTimeLocalToIso,
+  generateUuid,
+  toDateTimeLocalValue,
+} from '../../lib/dateUtils';
+import type { NuevoProductoInput, TbProducto } from '../../types/agro';
 
 interface CultivoFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (nuevoProducto: NuevoProductoInput) => Promise<void> | void;
-  usuarios: TabUsuario[];
-  cedulaUsuarioActual: string;
-  initialData?: TabProducto | null;
+  initialData?: TbProducto | null;
 }
 
-const MEDIDAS_COMUNES = ['kg', 'Ton', 'Sacos', 'Cajas', 'Quintales', 'Unidades'];
+const MEDIDAS_COMUNES = [
+  'kg',
+  'Ton',
+  'Sacos',
+  'Cajas',
+  'Quintales',
+  'Litros',
+  'Unidades',
+];
 
 export function CultivoFormModal({
   isOpen,
   onClose,
   onSave,
-  usuarios,
-  cedulaUsuarioActual,
   initialData,
 }: CultivoFormModalProps) {
-  const [NombProducto, setNombProducto] = useState(
-    initialData?.NombProducto ?? ''
+  const [CodProd, setCodProd] = useState(
+    () => initialData?.CodProd ?? generateUuid()
   );
-  const [CantProducto, setCantProducto] = useState(
-    initialData ? String(initialData.CantProducto) : ''
+  const [NomProd, setNomProd] = useState(initialData?.NomProd ?? '');
+  const [TipMed, setTipMed] = useState(initialData?.TipMed ?? 'kg');
+  const [FecReg, setFecReg] = useState(() =>
+    toDateTimeLocalValue(initialData?.FecReg)
   );
-  const [MedProducto, setMedProducto] = useState(
-    initialData?.MedProducto ?? 'kg'
-  );
-  const [CedUsuario, setCedUsuario] = useState(
-    initialData?.CedUsuario ?? cedulaUsuarioActual
-  );
+  const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   if (!isOpen) return null;
 
-  const activeCedUsuario =
-    CedUsuario ||
-    initialData?.CedUsuario ||
-    usuarios[0]?.CedUsuario ||
-    cedulaUsuarioActual;
-
   const resetForm = () => {
-    setNombProducto('');
-    setCantProducto('');
-    setMedProducto('kg');
-    setCedUsuario(cedulaUsuarioActual);
+    setCodProd(generateUuid());
+    setNomProd('');
+    setTipMed('kg');
+    setFecReg(toDateTimeLocalValue());
+    setFormError(null);
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setFormError(null);
     try {
       await onSave({
-        NombProducto: NombProducto.trim(),
-        CantProducto: Number(CantProducto),
-        MedProducto,
-        CedUsuario: activeCedUsuario,
+        CodProd: initialData ? undefined : CodProd,
+        NomProd: NomProd.trim(),
+        TipMed,
+        FecReg: fromDateTimeLocalToIso(FecReg),
       });
       resetForm();
       onClose();
+    } catch (err) {
+      setFormError(
+        err instanceof Error ? err.message : 'No se pudo guardar el producto.'
+      );
     } finally {
       setSaving(false);
     }
@@ -81,10 +83,10 @@ export function CultivoFormModal({
             </div>
             <div>
               <h3 className="text-base font-bold">
-                {initialData ? 'Editar Cultivo' : 'Agregar Nuevo Cultivo'}
+                {initialData ? 'Editar Producto' : 'Agregar Nuevo Producto'}
               </h3>
               <p className="text-xs text-emerald-200/80 mt-0.5">
-                Registra un producto agrícola en el inventario
+                Catálogo de rubros agrícolas
               </p>
             </div>
           </div>
@@ -99,19 +101,43 @@ export function CultivoFormModal({
         </div>
 
         <form onSubmit={(e) => void handleSubmit(e)} className="p-6 space-y-4">
+          {formError && (
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"
+            >
+              {formError}
+            </div>
+          )}
           <div>
             <label
-              htmlFor="NombProducto"
+              htmlFor="CodProd"
               className="block text-xs font-semibold text-slate-700 mb-1.5"
             >
-              Nombre del Producto / Cultivo
+              Código del Producto
             </label>
             <input
-              id="NombProducto"
+              id="CodProd"
+              type="text"
+              disabled
+              value={CodProd}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-100/80 font-mono text-xs text-slate-500"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="NomProd"
+              className="block text-xs font-semibold text-slate-700 mb-1.5"
+            >
+              Nombre del Producto
+            </label>
+            <input
+              id="NomProd"
               type="text"
               required
-              value={NombProducto}
-              onChange={(e) => setNombProducto(e.target.value)}
+              value={NomProd}
+              onChange={(e) => setNomProd(e.target.value)}
               placeholder="Ej. Maíz Amarillo Híbrido"
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
             />
@@ -120,35 +146,15 @@ export function CultivoFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label
-                htmlFor="CantProducto"
-                className="block text-xs font-semibold text-slate-700 mb-1.5"
-              >
-                Cantidad Disponible
-              </label>
-              <input
-                id="CantProducto"
-                type="number"
-                step="0.01"
-                min="0"
-                required
-                value={CantProducto}
-                onChange={(e) => setCantProducto(e.target.value)}
-                placeholder="Ej. 500.00"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="MedProducto"
+                htmlFor="TipMed"
                 className="block text-xs font-semibold text-slate-700 mb-1.5"
               >
                 Unidad de Medida
               </label>
               <select
-                id="MedProducto"
-                value={MedProducto}
-                onChange={(e) => setMedProducto(e.target.value)}
+                id="TipMed"
+                value={TipMed}
+                onChange={(e) => setTipMed(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
               >
                 {MEDIDAS_COMUNES.map((med) => (
@@ -158,27 +164,23 @@ export function CultivoFormModal({
                 ))}
               </select>
             </div>
-          </div>
 
-          <div>
-            <label
-              htmlFor="CedUsuarioProd"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
-            >
-              Personal Responsable
-            </label>
-            <select
-              id="CedUsuarioProd"
-              value={activeCedUsuario}
-              onChange={(e) => setCedUsuario(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
-            >
-              {usuarios.map((u) => (
-                <option key={u.CedUsuario} value={u.CedUsuario}>
-                  {u.NombUsuario} {u.ApeUsuario} — C.I. {u.CedUsuario}
-                </option>
-              ))}
-            </select>
+            <div>
+              <label
+                htmlFor="FecRegProd"
+                className="block text-xs font-semibold text-slate-700 mb-1.5"
+              >
+                Fecha de Registro
+              </label>
+              <input
+                id="FecRegProd"
+                type="datetime-local"
+                required
+                value={FecReg}
+                onChange={(e) => setFecReg(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+              />
+            </div>
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200/80">
@@ -197,8 +199,8 @@ export function CultivoFormModal({
               {saving
                 ? 'Guardando...'
                 : initialData
-                ? 'Actualizar Cultivo'
-                : 'Guardar Cultivo'}
+                ? 'Actualizar Producto'
+                : 'Guardar Producto'}
             </button>
           </div>
         </form>

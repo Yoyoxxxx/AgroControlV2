@@ -1,8 +1,9 @@
 import { type FormEvent, useState } from 'react';
 import { X, Users, Lock } from 'lucide-react';
+import { toTimeInputValue, toTimeTzValue } from '../../lib/dateUtils';
 import type {
   NuevoUsuarioInput,
-  TabUsuario,
+  TbUsuarios,
   TipoUsuario,
 } from '../../types/agro';
 
@@ -10,7 +11,7 @@ interface UsuarioFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (usuario: NuevoUsuarioInput) => Promise<void> | void;
-  initialData?: TabUsuario | null;
+  initialData?: TbUsuarios | null;
 }
 
 export function UsuarioFormModal({
@@ -20,47 +21,53 @@ export function UsuarioFormModal({
   initialData,
 }: UsuarioFormModalProps) {
   const [CedUsuario, setCedUsuario] = useState(initialData?.CedUsuario ?? '');
-  const [NombUsuario, setNombUsuario] = useState(
-    initialData?.NombUsuario ?? ''
-  );
-  const [ApeUsuario, setApeUsuario] = useState(initialData?.ApeUsuario ?? '');
-  const [TlfUsuario, setTlfUsuario] = useState(initialData?.TlfUsuario ?? '');
-  const [EmailUsuario, setEmailUsuario] = useState(
-    initialData?.EmailUsuario ?? ''
-  );
-  const [TipUsuario, setTipUsuario] = useState<TipoUsuario>(
-    initialData?.TipUsuario ?? 'O'
+  const [NomUsu, setNomUsu] = useState(initialData?.NomUsu ?? '');
+  const [ApeUsu, setApeUsu] = useState(initialData?.ApeUsu ?? '');
+  const [NumTelf, setNumTelf] = useState(initialData?.NumTelf ?? '');
+  const [emailUsu, setEmailUsu] = useState(initialData?.emailUsu ?? '');
+  const [TipUsu, setTipUsu] = useState<TipoUsuario>(initialData?.TipUsu ?? 'O');
+  const [FechReg, setFechReg] = useState(() =>
+    toTimeInputValue(initialData?.FechReg)
   );
   const [password, setPassword] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   if (!isOpen) return null;
 
   const resetForm = () => {
     setCedUsuario('');
-    setNombUsuario('');
-    setApeUsuario('');
-    setTlfUsuario('');
-    setEmailUsuario('');
-    setTipUsuario('O');
+    setNomUsu('');
+    setApeUsu('');
+    setNumTelf('');
+    setEmailUsu('');
+    setTipUsu('O');
+    setFechReg(toTimeInputValue());
     setPassword('');
+    setFormError(null);
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setFormError(null);
     try {
       await onSave({
         CedUsuario: CedUsuario.trim(),
-        NombUsuario: NombUsuario.trim(),
-        ApeUsuario: ApeUsuario.trim(),
-        TlfUsuario: TlfUsuario.trim(),
-        EmailUsuario: EmailUsuario.trim(),
-        TipUsuario,
+        NomUsu: NomUsu.trim(),
+        ApeUsu: ApeUsu.trim(),
+        NumTelf: NumTelf.trim(),
+        emailUsu: emailUsu.trim(),
+        TipUsu,
+        FechReg: toTimeTzValue(FechReg),
         password: password.trim() || undefined,
       });
       resetForm();
       onClose();
+    } catch (err) {
+      setFormError(
+        err instanceof Error ? err.message : 'No se pudo guardar el personal.'
+      );
     } finally {
       setSaving(false);
     }
@@ -81,7 +88,7 @@ export function UsuarioFormModal({
               <p className="text-xs text-emerald-200/80 mt-0.5">
                 {initialData
                   ? 'Actualiza los datos del integrante'
-                  : 'Registra al integrante y su clave de acceso'}
+                  : 'Registra al integrante y su acceso al sistema'}
               </p>
             </div>
           </div>
@@ -94,7 +101,18 @@ export function UsuarioFormModal({
           </button>
         </div>
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="p-6 space-y-4">
+        <form
+          onSubmit={(e) => void handleSubmit(e)}
+          className="p-6 space-y-4 max-h-[82vh] overflow-y-auto"
+        >
+          {formError && (
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"
+            >
+              {formError}
+            </div>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label
@@ -117,15 +135,15 @@ export function UsuarioFormModal({
 
             <div>
               <label
-                htmlFor="TipUsuario"
+                htmlFor="TipUsu"
                 className="block text-xs font-semibold text-slate-700 mb-1.5"
               >
                 Cargo / Rol
               </label>
               <select
-                id="TipUsuario"
-                value={TipUsuario}
-                onChange={(e) => setTipUsuario(e.target.value as TipoUsuario)}
+                id="TipUsu"
+                value={TipUsu}
+                onChange={(e) => setTipUsu(e.target.value as TipoUsuario)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
               >
                 <option value="O">Operador / Personal</option>
@@ -138,17 +156,17 @@ export function UsuarioFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label
-                htmlFor="NombUsuario"
+                htmlFor="NomUsu"
                 className="block text-xs font-semibold text-slate-700 mb-1.5"
               >
                 Nombre
               </label>
               <input
-                id="NombUsuario"
+                id="NomUsu"
                 type="text"
                 required
-                value={NombUsuario}
-                onChange={(e) => setNombUsuario(e.target.value)}
+                value={NomUsu}
+                onChange={(e) => setNomUsu(e.target.value)}
                 placeholder="Ej. Andrés"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
               />
@@ -156,17 +174,17 @@ export function UsuarioFormModal({
 
             <div>
               <label
-                htmlFor="ApeUsuario"
+                htmlFor="ApeUsu"
                 className="block text-xs font-semibold text-slate-700 mb-1.5"
               >
                 Apellido
               </label>
               <input
-                id="ApeUsuario"
+                id="ApeUsu"
                 type="text"
                 required
-                value={ApeUsuario}
-                onChange={(e) => setApeUsuario(e.target.value)}
+                value={ApeUsu}
+                onChange={(e) => setApeUsu(e.target.value)}
                 placeholder="Ej. Pérez"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
               />
@@ -176,17 +194,17 @@ export function UsuarioFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label
-                htmlFor="TlfUsuario"
+                htmlFor="NumTelf"
                 className="block text-xs font-semibold text-slate-700 mb-1.5"
               >
                 Teléfono
               </label>
               <input
-                id="TlfUsuario"
+                id="NumTelf"
                 type="text"
                 required
-                value={TlfUsuario}
-                onChange={(e) => setTlfUsuario(e.target.value)}
+                value={NumTelf}
+                onChange={(e) => setNumTelf(e.target.value)}
                 placeholder="0414-0000000"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
               />
@@ -194,21 +212,38 @@ export function UsuarioFormModal({
 
             <div>
               <label
-                htmlFor="EmailUsuario"
+                htmlFor="FechRegUsu"
                 className="block text-xs font-semibold text-slate-700 mb-1.5"
               >
-                Correo Electrónico
+                Hora de Registro
               </label>
               <input
-                id="EmailUsuario"
-                type="email"
+                id="FechRegUsu"
+                type="time"
                 required
-                value={EmailUsuario}
-                onChange={(e) => setEmailUsuario(e.target.value)}
-                placeholder="correo@agrocontrol.com"
+                value={FechReg}
+                onChange={(e) => setFechReg(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
               />
             </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="emailUsu"
+              className="block text-xs font-semibold text-slate-700 mb-1.5"
+            >
+              Correo Electrónico
+            </label>
+            <input
+              id="emailUsu"
+              type="email"
+              required
+              value={emailUsu}
+              onChange={(e) => setEmailUsu(e.target.value)}
+              placeholder="correo@agrocontrol.com"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+            />
           </div>
 
           {!initialData && (
