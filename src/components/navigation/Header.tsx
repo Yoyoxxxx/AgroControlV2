@@ -20,7 +20,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
   }`.toUpperCase();
 
   return (
-    <header className="h-16 bg-white/85 backdrop-blur-md border-b border-slate-200/80 px-6 flex items-center justify-between sticky top-0 z-10">
+    <header className="h-16 bg-white/85 backdrop-blur-md border-b border-slate-200/80 px-6 flex items-center justify-between sticky top-0 z-10 print:hidden">
       <div className="flex items-center gap-3">
         <button
           onClick={onOpenSidebar}

@@ -11,6 +11,7 @@ import { InventarioPage } from '../pages/inventario/InventarioPage';
 import { EmpresasPage } from '../pages/empresas/EmpresasPage';
 import { TransportistasPage } from '../pages/transportistas/TransportistasPage';
 import { UsuariosPage } from '../pages/usuarios/UsuariosPage';
+import { ReportesPage } from '../pages/reportes/ReportesPage';
 import { ProtectedRoute } from './ProtectedRoute';
 
 export function AppRouter() {
@@ -35,6 +36,7 @@ export function AppRouter() {
               <Route path="/empresas" element={<EmpresasPage />} />
               <Route path="/transportistas" element={<TransportistasPage />} />
               <Route path="/usuarios" element={<UsuariosPage />} />
+              <Route path="/reportes" element={<ReportesPage />} />
             </Route>
           </Route>
 

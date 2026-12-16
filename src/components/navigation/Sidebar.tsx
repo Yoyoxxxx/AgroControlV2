@@ -2,6 +2,7 @@ import { type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   Home,
+  BarChart3,
   Sprout,
   Layers,
   Warehouse,
@@ -51,6 +52,11 @@ const navOperaciones: NavItem[] = [
     label: 'Productos',
     path: '/cultivos',
     icon: <Sprout className="w-5 h-5" />,
+  },
+  {
+    label: 'Reportes',
+    path: '/reportes',
+    icon: <BarChart3 className="w-5 h-5" />,
   },
 ];
 
@@ -110,7 +116,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-30 w-64 bg-gradient-to-b from-emerald-950 via-emerald-900 to-slate-950 text-white flex flex-col shadow-xl transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-30 w-64 bg-gradient-to-b from-emerald-950 via-emerald-900 to-slate-950 text-white flex flex-col shadow-xl transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 print:hidden ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
