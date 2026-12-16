@@ -1,4 +1,29 @@
 /**
+ * Extrae el mensaje y código de cualquier error (Error estándar, PostgrestError, AuthError o string)
+ */
+function extraerTextoError(err: unknown): { message: string; code: string } {
+  if (err instanceof Error) {
+    return { message: err.message, code: '' };
+  }
+  if (typeof err === 'string') {
+    return { message: err, code: '' };
+  }
+  if (typeof err === 'object' && err !== null) {
+    const obj = err as {
+      message?: unknown;
+      details?: unknown;
+      hint?: unknown;
+      code?: unknown;
+    };
+    const parts = [obj.message, obj.details, obj.hint]
+      .filter((v): v is string => typeof v === 'string' && v.trim().length > 0);
+    const code = typeof obj.code === 'string' ? obj.code : '';
+    return { message: parts.join(' — '), code };
+  }
+  return { message: '', code: '' };
+}
+
+/**
  * Traduce errores técnicos de Supabase / PostgreSQL a mensajes seguros y comprensibles
  * sin exponer nombres internos de tablas, columnas o restricciones de base de datos.
  */
@@ -6,16 +31,10 @@ export function sanitizarError(
   err: unknown,
   fallback = 'Ocurrió un error al procesar la solicitud. Intenta nuevamente.'
 ): string {
-  const raw =
-    err instanceof Error
-      ? err.message
-      : typeof err === 'string'
-      ? err
-      : '';
+  const { message: raw, code } = extraerTextoError(err);
+  const lower = `${raw} ${code}`.toLowerCase();
 
-  const lower = raw.toLowerCase();
-
-  if (!raw) return fallback;
+  if (!raw && !code) return fallback;
 
   // Errores de autenticación
   if (
@@ -39,29 +58,32 @@ export function sanitizarError(
 
   // Errores de base de datos (PostgreSQL / PostgREST)
   if (
+    code === '23505' ||
     lower.includes('duplicate key') ||
-    lower.includes('unique constraint') ||
-    lower.includes('23505')
+    lower.includes('unique constraint')
   ) {
-    return 'Ya existe un registro con ese identificador o código.';
+    return 'Ya existe un registro con ese código. Usa un código diferente.';
   }
   if (
+    code === '23503' ||
     lower.includes('foreign key constraint') ||
-    lower.includes('violates foreign key') ||
-    lower.includes('23503')
+    lower.includes('violates foreign key')
   ) {
-    return 'No se puede completar la operación porque este registro está vinculado a otros datos activos.';
+    return 'No se puede completar la operación porque el registro está vinculado a datos inexistentes o activos.';
   }
-  if (lower.includes('invalid input syntax for type uuid')) {
-    return 'El formato del código no es compatible con el tipo de dato en base de datos (UUID). Si usas códigos manuales, cambia la columna a texto en Supabase.';
+  if (
+    code === '22P02' ||
+    lower.includes('invalid input syntax for type uuid')
+  ) {
+    return 'El código ingresado no coincide con el tipo de dato en la base de datos (UUID). Ejecuta el script SQL para convertir la columna a texto.';
   }
-  if (lower.includes('not-null constraint') || lower.includes('23502')) {
+  if (code === '23502' || lower.includes('not-null constraint')) {
     return 'Faltan campos obligatorios por completar.';
   }
   if (
+    code === '42501' ||
     lower.includes('row-level security') ||
-    lower.includes('permission denied') ||
-    lower.includes('42501')
+    lower.includes('permission denied')
   ) {
     return 'No tienes permisos suficientes para realizar esta acción.';
   }
@@ -84,5 +106,5 @@ export function sanitizarError(
     return fallback;
   }
 
-  return raw;
+  return raw || fallback;
 }
