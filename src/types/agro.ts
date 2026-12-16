@@ -65,44 +65,40 @@ export type ActualizarProductoInput = Partial<Omit<TbProducto, 'CodProd'>>;
  * Tabla `tbLote` en Supabase
  */
 export interface TbLote {
-  CodLot: string; // PK - uuid
-  CodProd: string; // FK -> tbProducto.CodProd (uuid)
+  CodLot: string; // PK - text / código manual
+  CodProd: string; // FK -> tbProducto.CodProd
   NomProd: string; // text
   LotTam: number; // numeric
   FecReg?: string; // timestamptz
 }
 
-export type NuevoLoteInput = Omit<TbLote, 'CodLot'> & {
-  CodLot?: string;
-};
+export type NuevoLoteInput = TbLote;
 export type ActualizarLoteInput = Partial<Omit<TbLote, 'CodLot'>>;
 
 /**
  * Tabla `tbInventario` en Supabase
  */
 export interface TbInventario {
-  CodInv: string; // PK - uuid
+  CodInv: string; // PK - text / código manual
   CedUsuario: string; // FK -> tbUsuarios.CedUsuario (text)
-  CodLot: string; // FK -> tbLote.CodLot (uuid)
+  CodLot: string; // FK -> tbLote.CodLot
   CantPro: string; // text (almacenado como texto numérico en BD)
   FecReg?: string; // timestamptz
 }
 
-export type NuevoInventarioInput = Omit<TbInventario, 'CodInv'> & {
-  CodInv?: string;
-};
+export type NuevoInventarioInput = TbInventario;
 export type ActualizarInventarioInput = Partial<Omit<TbInventario, 'CodInv'>>;
 
 /**
  * Tabla `tbEntregas` en Supabase
  */
 export interface TbEntregas {
-  CodEntr: string; // PK - uuid
+  CodEntr: string; // PK - text / código manual
   CedUsuario: string; // FK -> tbUsuarios.CedUsuario (text)
   CedTranspor: string; // FK -> tbTransportistas.CedTranspor (text)
-  CodProd: string; // FK -> tbProducto.CodProd (uuid)
+  CodProd: string; // FK -> tbProducto.CodProd
   CodDoc: string; // FK -> tbEmpresas.CodDoc (text)
-  CodInv: string; // FK -> tbInventario.CodInv (uuid)
+  CodInv: string; // FK -> tbInventario.CodInv
   CantEntr: number; // numeric
   FecEntr: string; // date (YYYY-MM-DD)
   HoraEntr: string; // time (HH:MM:SS)
@@ -110,10 +106,17 @@ export interface TbEntregas {
   FecCrea?: string; // timestamptz
 }
 
-export type NuevaEntregaInput = Omit<TbEntregas, 'CodEntr'> & {
-  CodEntr?: string;
-};
+export type NuevaEntregaInput = TbEntregas;
 export type ActualizarEntregaInput = Partial<Omit<TbEntregas, 'CodEntr'>>;
+
+/**
+ * Formatea un código para mostrar en tablas y selectores:
+ * muestra códigos manuales completos y acorta UUIDs largos heredados.
+ */
+export function formatCodigo(codigo?: string | null, maxLen = 8): string {
+  if (!codigo) return '—';
+  return codigo.length > 20 ? `#${codigo.slice(0, maxLen)}` : codigo;
+}
 
 /**
  * Utilidad para interpretar CantPro (text en tbInventario) como número seguro

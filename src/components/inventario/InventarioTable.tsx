@@ -1,5 +1,6 @@
 import { Warehouse, Calendar, Pencil, Trash2, Layers } from 'lucide-react';
 import {
+  formatCodigo,
   parseCantidadInventario,
   type TbInventario,
   type TbLote,
@@ -73,8 +74,8 @@ export function InventarioTable({
                   key={inv.CodInv}
                   className="hover:bg-emerald-50/30 transition-colors"
                 >
-                  <td className="py-4 px-5 font-mono text-xs font-semibold text-slate-500 whitespace-nowrap">
-                    #{inv.CodInv.slice(0, 8)}
+                  <td className="py-4 px-5 font-mono text-xs font-semibold text-slate-600 whitespace-nowrap">
+                    {formatCodigo(inv.CodInv)}
                   </td>
                   <td className="py-4 px-5">
                     <div className="flex items-center gap-3">
@@ -86,7 +87,7 @@ export function InventarioTable({
                           {lote?.NomProd || producto?.NomProd || 'Lote'}
                         </p>
                         <p className="text-xs text-slate-400 font-mono">
-                          Lote #{inv.CodLot.slice(0, 8)}
+                          Lote {formatCodigo(inv.CodLot)}
                           {lote ? ` · Tam. ${lote.LotTam}` : ''}
                         </p>
                       </div>

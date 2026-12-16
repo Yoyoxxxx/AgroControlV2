@@ -1,12 +1,13 @@
 import { X, CheckCircle2 } from 'lucide-react';
-import type {
-  TbEmpresas,
-  TbEntregas,
-  TbInventario,
-  TbLote,
-  TbProducto,
-  TbTransportistas,
-  TbUsuarios,
+import {
+  formatCodigo,
+  type TbEmpresas,
+  type TbEntregas,
+  type TbInventario,
+  type TbLote,
+  type TbProducto,
+  type TbTransportistas,
+  type TbUsuarios,
 } from '../../types/agro';
 
 interface EntregaDetailModalProps {
@@ -77,7 +78,7 @@ export function EntregaDetailModal({
             <div className="flex justify-between text-xs">
               <span className="text-slate-500">N° de Operación:</span>
               <span className="font-mono font-semibold text-slate-800">
-                #{entrega.CodEntr.slice(0, 12)}
+                {formatCodigo(entrega.CodEntr, 12)}
               </span>
             </div>
             <div className="flex justify-between text-xs">
@@ -115,11 +116,11 @@ export function EntregaDetailModal({
               <span className="text-slate-500">Inventario / Lote</span>
               <div className="text-right">
                 <p className="font-mono text-xs font-semibold text-slate-800">
-                  Inv. #{entrega.CodInv?.slice(0, 8)}
+                  Inv. {formatCodigo(entrega.CodInv)}
                 </p>
                 {lote && (
                   <p className="text-xs text-slate-500">
-                    Lote #{lote.CodLot.slice(0, 8)} (Tam. {lote.LotTam})
+                    Lote {formatCodigo(lote.CodLot)} (Tam. {lote.LotTam})
                   </p>
                 )}
               </div>

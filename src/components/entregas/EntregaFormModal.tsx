@@ -5,10 +5,10 @@ import { EmpresaFormModal } from '../empresas/EmpresaFormModal';
 import { TransportistaFormModal } from '../transportistas/TransportistaFormModal';
 import {
   fromDateTimeLocalToIso,
-  generateUuid,
   toDateTimeLocalValue,
 } from '../../lib/dateUtils';
 import {
+  formatCodigo,
   parseCantidadInventario,
   type EstadoEntrega,
   type NuevaEmpresaInput,
@@ -55,9 +55,7 @@ export function EntregaFormModal({
     (l) => l.CodLot === inventario.find((i) => i.CodInv === defaultInv)?.CodLot
   );
 
-  const [CodEntr, setCodEntr] = useState(
-    () => initialData?.CodEntr ?? generateUuid()
-  );
+  const [CodEntr, setCodEntr] = useState(initialData?.CodEntr ?? '');
   const [CedUsuario, setCedUsuario] = useState(
     initialData?.CedUsuario ?? cedulaUsuarioActual
   );
@@ -167,7 +165,7 @@ export function EntregaFormModal({
     transportistas.length === 0;
 
   const resetForm = () => {
-    setCodEntr(generateUuid());
+    setCodEntr('');
     setCantEntr('');
     setStsEntre('E');
     setFecCrea(toDateTimeLocalValue());
@@ -191,7 +189,7 @@ export function EntregaFormModal({
       const horaNormalizada =
         HoraEntr.length === 5 ? `${HoraEntr}:00` : HoraEntr;
       await onSave({
-        CodEntr: initialData ? undefined : CodEntr,
+        CodEntr: CodEntr.trim(),
         CedUsuario: activeCedUsuario,
         CedTranspor: activeCedTranspor,
         CodProd: activeCodProd,
@@ -274,9 +272,12 @@ export function EntregaFormModal({
             <input
               id="CodEntrField"
               type="text"
-              disabled
+              required
+              disabled={Boolean(initialData)}
               value={CodEntr}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-100/80 font-mono text-xs text-slate-500"
+              onChange={(e) => setCodEntr(e.target.value)}
+              placeholder="Ej. ENT-001"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 disabled:opacity-60 font-mono text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
             />
           </div>
 
@@ -313,7 +314,7 @@ export function EntregaFormModal({
                     const cant = parseCantidadInventario(inv.CantPro);
                     return (
                       <option key={inv.CodInv} value={inv.CodInv}>
-                        #{inv.CodInv.slice(0, 6)} · {lote?.NomProd ?? prod?.NomProd ?? 'Lote'} ({cant} {prod?.TipMed ?? ''})
+                        {formatCodigo(inv.CodInv, 6)} · {lote?.NomProd ?? prod?.NomProd ?? 'Lote'} ({cant} {prod?.TipMed ?? ''})
                       </option>
                     );
                   })}

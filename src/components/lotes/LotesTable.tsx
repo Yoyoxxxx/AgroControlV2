@@ -1,5 +1,6 @@
 import { Layers, Calendar, Pencil, Trash2, Sprout } from 'lucide-react';
 import {
+  formatCodigo,
   parseCantidadInventario,
   type TbInventario,
   type TbLote,
@@ -69,8 +70,8 @@ export function LotesTable({
                   key={lote.CodLot}
                   className="hover:bg-emerald-50/30 transition-colors"
                 >
-                  <td className="py-4 px-5 font-mono text-xs font-semibold text-slate-500 whitespace-nowrap">
-                    #{lote.CodLot.slice(0, 8)}
+                  <td className="py-4 px-5 font-mono text-xs font-semibold text-slate-600 whitespace-nowrap">
+                    {formatCodigo(lote.CodLot)}
                   </td>
                   <td className="py-4 px-5">
                     <div className="flex items-center gap-3">
@@ -83,9 +84,7 @@ export function LotesTable({
                         </p>
                         <p className="text-xs text-slate-400">
                           <span className="font-mono">
-                            {lote.CodProd.length > 20
-                              ? `#${lote.CodProd.slice(0, 8)}`
-                              : lote.CodProd}
+                            {formatCodigo(lote.CodProd)}
                           </span>{' '}
                           · Unidad: {producto?.TipMed ?? '—'}
                         </p>

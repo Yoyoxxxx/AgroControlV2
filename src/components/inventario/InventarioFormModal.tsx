@@ -2,15 +2,15 @@ import { type FormEvent, useState } from 'react';
 import { X, Warehouse } from 'lucide-react';
 import {
   fromDateTimeLocalToIso,
-  generateUuid,
   toDateTimeLocalValue,
 } from '../../lib/dateUtils';
-import type {
-  NuevoInventarioInput,
-  TbInventario,
-  TbLote,
-  TbProducto,
-  TbUsuarios,
+import {
+  formatCodigo,
+  type NuevoInventarioInput,
+  type TbInventario,
+  type TbLote,
+  type TbProducto,
+  type TbUsuarios,
 } from '../../types/agro';
 
 interface InventarioFormModalProps {
@@ -34,9 +34,7 @@ export function InventarioFormModal({
   cedulaUsuarioActual,
   initialData,
 }: InventarioFormModalProps) {
-  const [CodInv, setCodInv] = useState(
-    () => initialData?.CodInv ?? generateUuid()
-  );
+  const [CodInv, setCodInv] = useState(initialData?.CodInv ?? '');
   const [CodLot, setCodLot] = useState(
     initialData?.CodLot ?? lotes[0]?.CodLot ?? ''
   );
@@ -66,7 +64,7 @@ export function InventarioFormModal({
   );
 
   const resetForm = () => {
-    setCodInv(generateUuid());
+    setCodInv('');
     setCodLot(lotes[0]?.CodLot ?? '');
     setCedUsuario(cedulaUsuarioActual);
     setCantPro('');
@@ -82,7 +80,7 @@ export function InventarioFormModal({
     setFormError(null);
     try {
       await onSave({
-        CodInv: initialData ? undefined : CodInv,
+        CodInv: CodInv.trim(),
         CodLot: activeCodLot,
         CedUsuario: activeCedUsuario,
         CantPro: String(Number(CantPro)),
@@ -147,9 +145,12 @@ export function InventarioFormModal({
             <input
               id="CodInvField"
               type="text"
-              disabled
+              required
+              disabled={Boolean(initialData)}
               value={CodInv}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-100/80 font-mono text-xs text-slate-500"
+              onChange={(e) => setCodInv(e.target.value)}
+              placeholder="Ej. INV-001"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 disabled:opacity-60 font-mono text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
             />
           </div>
 
@@ -174,7 +175,7 @@ export function InventarioFormModal({
                 const prod = productos.find((p) => p.CodProd === l.CodProd);
                 return (
                   <option key={l.CodLot} value={l.CodLot}>
-                    {l.NomProd || prod?.NomProd || 'Lote'} — #{l.CodLot.slice(0, 6)} (Tam. {l.LotTam} {prod?.TipMed ?? ''})
+                    {l.NomProd || prod?.NomProd || 'Lote'} — {formatCodigo(l.CodLot, 6)} (Tam. {l.LotTam} {prod?.TipMed ?? ''})
                   </option>
                 );
               })}

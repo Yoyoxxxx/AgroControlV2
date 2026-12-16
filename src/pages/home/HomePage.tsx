@@ -14,7 +14,7 @@ import {
 import { useAgroData } from '../../hooks/useAgroData';
 import { StatCard } from '../../components/ui/StatCard';
 import { EntregaFormModal } from '../../components/entregas/EntregaFormModal';
-import { parseCantidadInventario } from '../../types/agro';
+import { formatCodigo, parseCantidadInventario } from '../../types/agro';
 
 export function HomePage() {
   const {
@@ -240,7 +240,7 @@ export function HomePage() {
                         </span>
                       </p>
                       <p className="text-xs text-slate-400 mt-0.5">
-                        Lote #{inv.CodLot.slice(0, 6)} · Resp. {inv.CedUsuario}
+                        Lote {formatCodigo(inv.CodLot, 6)} · Resp. {inv.CedUsuario}
                       </p>
                     </div>
                     <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80 shrink-0">

@@ -2,7 +2,6 @@ import { type FormEvent, useState } from 'react';
 import { X, Layers } from 'lucide-react';
 import {
   fromDateTimeLocalToIso,
-  generateUuid,
   toDateTimeLocalValue,
 } from '../../lib/dateUtils';
 import type { NuevoLoteInput, TbLote, TbProducto } from '../../types/agro';
@@ -25,9 +24,7 @@ export function LoteFormModal({
   const defaultCodProd = initialData?.CodProd ?? productos[0]?.CodProd ?? '';
   const defaultProducto = productos.find((p) => p.CodProd === defaultCodProd);
 
-  const [CodLot, setCodLot] = useState(
-    () => initialData?.CodLot ?? generateUuid()
-  );
+  const [CodLot, setCodLot] = useState(initialData?.CodLot ?? '');
   const [CodProd, setCodProd] = useState(defaultCodProd);
   const [NomProd, setNomProd] = useState(
     initialData?.NomProd ?? defaultProducto?.NomProd ?? ''
@@ -60,7 +57,7 @@ export function LoteFormModal({
 
   const resetForm = () => {
     const first = productos[0];
-    setCodLot(generateUuid());
+    setCodLot('');
     setCodProd(first?.CodProd ?? '');
     setNomProd(first?.NomProd ?? '');
     setLotTam('');
@@ -76,7 +73,7 @@ export function LoteFormModal({
     setFormError(null);
     try {
       await onSave({
-        CodLot: initialData ? undefined : CodLot,
+        CodLot: CodLot.trim(),
         CodProd: activeCodProd,
         NomProd: activeNomProd.trim(),
         LotTam: Number(LotTam),
@@ -139,9 +136,12 @@ export function LoteFormModal({
             <input
               id="CodLotField"
               type="text"
-              disabled
+              required
+              disabled={Boolean(initialData)}
               value={CodLot}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-100/80 font-mono text-xs text-slate-500"
+              onChange={(e) => setCodLot(e.target.value)}
+              placeholder="Ej. LOT-001"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 disabled:opacity-60 font-mono text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
             />
           </div>
 

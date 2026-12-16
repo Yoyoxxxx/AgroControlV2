@@ -8,12 +8,13 @@ import {
   Sprout,
   CalendarClock,
 } from 'lucide-react';
-import type {
-  TbEmpresas,
-  TbEntregas,
-  TbProducto,
-  TbTransportistas,
-  TbUsuarios,
+import {
+  formatCodigo,
+  type TbEmpresas,
+  type TbEntregas,
+  type TbProducto,
+  type TbTransportistas,
+  type TbUsuarios,
 } from '../../types/agro';
 
 interface EntregasTableProps {
@@ -125,7 +126,7 @@ export function EntregasTable({
                     </div>
                     <div className="text-xs text-slate-400 pl-6">
                       {entrega.HoraEntr ? `${entrega.HoraEntr.slice(0, 5)} · ` : ''}
-                      #{entrega.CodEntr.slice(0, 6)}
+                      {formatCodigo(entrega.CodEntr, 6)}
                     </div>
                   </td>
 
@@ -140,7 +141,7 @@ export function EntregasTable({
                           {producto ? producto.NomProd : 'Producto'}
                         </p>
                         <p className="text-xs text-slate-400 font-mono">
-                          Inv. #{entrega.CodInv?.slice(0, 6) ?? '—'}
+                          Inv. {formatCodigo(entrega.CodInv, 6)}
                         </p>
                       </div>
                     </div>
