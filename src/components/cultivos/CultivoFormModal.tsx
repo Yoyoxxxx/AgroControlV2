@@ -2,7 +2,6 @@ import { type FormEvent, useState } from 'react';
 import { X, Sprout } from 'lucide-react';
 import {
   fromDateTimeLocalToIso,
-  generateUuid,
   toDateTimeLocalValue,
 } from '../../lib/dateUtils';
 import type { NuevoProductoInput, TbProducto } from '../../types/agro';
@@ -30,9 +29,7 @@ export function CultivoFormModal({
   onSave,
   initialData,
 }: CultivoFormModalProps) {
-  const [CodProd, setCodProd] = useState(
-    () => initialData?.CodProd ?? generateUuid()
-  );
+  const [CodProd, setCodProd] = useState(initialData?.CodProd ?? '');
   const [NomProd, setNomProd] = useState(initialData?.NomProd ?? '');
   const [TipMed, setTipMed] = useState(initialData?.TipMed ?? 'kg');
   const [FecReg, setFecReg] = useState(() =>
@@ -44,7 +41,7 @@ export function CultivoFormModal({
   if (!isOpen) return null;
 
   const resetForm = () => {
-    setCodProd(generateUuid());
+    setCodProd('');
     setNomProd('');
     setTipMed('kg');
     setFecReg(toDateTimeLocalValue());
@@ -57,7 +54,7 @@ export function CultivoFormModal({
     setFormError(null);
     try {
       await onSave({
-        CodProd: initialData ? undefined : CodProd,
+        CodProd: CodProd.trim(),
         NomProd: NomProd.trim(),
         TipMed,
         FecReg: fromDateTimeLocalToIso(FecReg),
@@ -119,9 +116,12 @@ export function CultivoFormModal({
             <input
               id="CodProd"
               type="text"
-              disabled
+              required
+              disabled={Boolean(initialData)}
               value={CodProd}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-100/80 font-mono text-xs text-slate-500"
+              onChange={(e) => setCodProd(e.target.value)}
+              placeholder="Ej. PROD-001"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 disabled:opacity-60 font-mono text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
             />
           </div>
 

@@ -28,7 +28,7 @@ ALTER TABLE public."tbEmpresas"
   ALTER COLUMN "FecCrea" SET DEFAULT NOW();
 
 ALTER TABLE public."tbProducto"
-  ALTER COLUMN "CodProd" SET DEFAULT gen_random_uuid(),
+  ALTER COLUMN "CodProd" DROP DEFAULT,
   ALTER COLUMN "FecReg" SET DEFAULT NOW();
 
 ALTER TABLE public."tbLote"
@@ -337,6 +337,7 @@ $$;
 -- PASO 6: Procedimientos CRUD para "tbProducto"
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.sp_crear_producto(
+  p_cod_prod text,
   p_nom_prod text,
   p_tip_med text
 )
@@ -349,14 +350,14 @@ DECLARE
   v_producto "tbProducto";
 BEGIN
   INSERT INTO public."tbProducto" ("CodProd", "NomProd", "TipMed", "FecReg")
-  VALUES (gen_random_uuid(), p_nom_prod, p_tip_med, NOW())
+  VALUES (trim(p_cod_prod), p_nom_prod, p_tip_med, NOW())
   RETURNING * INTO v_producto;
   RETURN v_producto;
 END;
 $$;
 
 CREATE OR REPLACE FUNCTION public.sp_actualizar_producto(
-  p_cod_prod uuid,
+  p_cod_prod text,
   p_nom_prod text,
   p_tip_med text
 )
@@ -376,7 +377,7 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.sp_eliminar_producto(p_cod_prod uuid)
+CREATE OR REPLACE FUNCTION public.sp_eliminar_producto(p_cod_prod text)
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -391,7 +392,7 @@ $$;
 -- PASO 7: Procedimientos CRUD para "tbLote"
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.sp_crear_lote(
-  p_cod_prod uuid,
+  p_cod_prod text,
   p_nom_prod text,
   p_lot_tam numeric
 )
@@ -412,7 +413,7 @@ $$;
 
 CREATE OR REPLACE FUNCTION public.sp_actualizar_lote(
   p_cod_lot uuid,
-  p_cod_prod uuid,
+  p_cod_prod text,
   p_nom_prod text,
   p_lot_tam numeric
 )
@@ -505,7 +506,7 @@ $$;
 CREATE OR REPLACE FUNCTION public.sp_registrar_entrega(
   p_ced_usuario text,
   p_ced_transpor text,
-  p_cod_prod uuid,
+  p_cod_prod text,
   p_cod_doc text,
   p_cod_inv uuid,
   p_cant_entr numeric,
@@ -562,7 +563,7 @@ CREATE OR REPLACE FUNCTION public.sp_actualizar_entrega(
   p_cod_entr uuid,
   p_ced_usuario text,
   p_ced_transpor text,
-  p_cod_prod uuid,
+  p_cod_prod text,
   p_cod_doc text,
   p_cod_inv uuid,
   p_cant_entr numeric,
@@ -617,17 +618,17 @@ REVOKE ALL ON FUNCTION public.sp_eliminar_transportista(text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.sp_crear_empresa(text, text, varchar) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.sp_actualizar_empresa(text, text, varchar) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.sp_eliminar_empresa(text) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.sp_crear_producto(text, text) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.sp_actualizar_producto(uuid, text, text) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.sp_eliminar_producto(uuid) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.sp_crear_lote(uuid, text, numeric) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.sp_actualizar_lote(uuid, uuid, text, numeric) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.sp_crear_producto(text, text, text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.sp_actualizar_producto(text, text, text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.sp_eliminar_producto(text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.sp_crear_lote(text, text, numeric) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.sp_actualizar_lote(uuid, text, text, numeric) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.sp_eliminar_lote(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.sp_crear_inventario(text, uuid, text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.sp_actualizar_inventario(uuid, text, uuid, text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.sp_eliminar_inventario(uuid) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.sp_registrar_entrega(text, text, uuid, text, uuid, numeric, date, time, varchar) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.sp_actualizar_entrega(uuid, text, text, uuid, text, uuid, numeric, date, time, varchar) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.sp_registrar_entrega(text, text, text, text, uuid, numeric, date, time, varchar) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.sp_actualizar_entrega(uuid, text, text, text, text, uuid, numeric, date, time, varchar) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.sp_eliminar_entrega(uuid) FROM PUBLIC, anon;
 
 GRANT EXECUTE ON FUNCTION public.sp_crear_usuario(text, text, text, text, text, varchar) TO authenticated;
@@ -639,15 +640,15 @@ GRANT EXECUTE ON FUNCTION public.sp_eliminar_transportista(text) TO authenticate
 GRANT EXECUTE ON FUNCTION public.sp_crear_empresa(text, text, varchar) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.sp_actualizar_empresa(text, text, varchar) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.sp_eliminar_empresa(text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.sp_crear_producto(text, text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.sp_actualizar_producto(uuid, text, text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.sp_eliminar_producto(uuid) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.sp_crear_lote(uuid, text, numeric) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.sp_actualizar_lote(uuid, uuid, text, numeric) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.sp_crear_producto(text, text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.sp_actualizar_producto(text, text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.sp_eliminar_producto(text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.sp_crear_lote(text, text, numeric) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.sp_actualizar_lote(uuid, text, text, numeric) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.sp_eliminar_lote(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.sp_crear_inventario(text, uuid, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.sp_actualizar_inventario(uuid, text, uuid, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.sp_eliminar_inventario(uuid) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.sp_registrar_entrega(text, text, uuid, text, uuid, numeric, date, time, varchar) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.sp_actualizar_entrega(uuid, text, text, uuid, text, uuid, numeric, date, time, varchar) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.sp_registrar_entrega(text, text, text, text, uuid, numeric, date, time, varchar) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.sp_actualizar_entrega(uuid, text, text, text, text, uuid, numeric, date, time, varchar) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.sp_eliminar_entrega(uuid) TO authenticated;

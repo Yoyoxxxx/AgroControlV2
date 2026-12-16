@@ -74,8 +74,10 @@ export function CultivosTable({
                   key={prod.CodProd}
                   className="hover:bg-emerald-50/30 transition-colors"
                 >
-                  <td className="py-4 px-5 font-mono text-xs font-semibold text-slate-500 whitespace-nowrap">
-                    #{prod.CodProd.slice(0, 8)}
+                  <td className="py-4 px-5 font-mono text-xs font-semibold text-slate-600 whitespace-nowrap">
+                    {prod.CodProd.length > 20
+                      ? `#${prod.CodProd.slice(0, 8)}`
+                      : prod.CodProd}
                   </td>
                   <td className="py-4 px-5 font-semibold text-slate-900">
                     <div className="flex items-center gap-3">

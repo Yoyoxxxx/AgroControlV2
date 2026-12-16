@@ -52,6 +52,9 @@ export function sanitizarError(
   ) {
     return 'No se puede completar la operación porque este registro está vinculado a otros datos activos.';
   }
+  if (lower.includes('invalid input syntax for type uuid')) {
+    return 'El formato del código no es compatible con el tipo de dato en base de datos (UUID). Si usas códigos manuales, cambia la columna a texto en Supabase.';
+  }
   if (lower.includes('not-null constraint') || lower.includes('23502')) {
     return 'Faltan campos obligatorios por completar.';
   }

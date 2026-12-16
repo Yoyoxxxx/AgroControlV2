@@ -82,7 +82,12 @@ export function LotesTable({
                           {lote.NomProd || producto?.NomProd || 'Producto'}
                         </p>
                         <p className="text-xs text-slate-400">
-                          <span className="font-mono">#{lote.CodProd.slice(0, 6)}</span> · Unidad: {producto?.TipMed ?? '—'}
+                          <span className="font-mono">
+                            {lote.CodProd.length > 20
+                              ? `#${lote.CodProd.slice(0, 8)}`
+                              : lote.CodProd}
+                          </span>{' '}
+                          · Unidad: {producto?.TipMed ?? '—'}
                         </p>
                       </div>
                     </div>

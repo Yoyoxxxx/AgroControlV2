@@ -52,15 +52,13 @@ export type ActualizarEmpresaInput = Partial<Omit<TbEmpresas, 'CodDoc'>>;
  * Tabla `tbProducto` en Supabase
  */
 export interface TbProducto {
-  CodProd: string; // PK - uuid
+  CodProd: string; // PK - text / código manual
   NomProd: string; // text
   TipMed: string; // text
   FecReg?: string; // timestamptz
 }
 
-export type NuevoProductoInput = Omit<TbProducto, 'CodProd'> & {
-  CodProd?: string;
-};
+export type NuevoProductoInput = TbProducto;
 export type ActualizarProductoInput = Partial<Omit<TbProducto, 'CodProd'>>;
 
 /**
