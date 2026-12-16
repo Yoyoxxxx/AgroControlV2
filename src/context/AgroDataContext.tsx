@@ -153,7 +153,9 @@ export function AgroDataProvider({ children }: { children: ReactNode }) {
       .then(({ data }) => {
         if (!active) return;
         setSession(data.session);
-        if (!data.session) {
+        if (data.session) {
+          setLoading(true);
+        } else {
           limpiarDatos();
         }
       })
@@ -165,7 +167,9 @@ export function AgroDataProvider({ children }: { children: ReactNode }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession);
-      if (!newSession) {
+      if (newSession) {
+        setLoading(true);
+      } else {
         limpiarDatos();
         setLoading(false);
       }

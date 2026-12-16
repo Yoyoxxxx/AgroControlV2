@@ -1,20 +1,16 @@
 import { Menu, RefreshCw, ShieldCheck, AlertCircle } from 'lucide-react';
 import { useAgroData } from '../../hooks/useAgroData';
+import { getRolConfig } from '../../lib/roles';
 
 interface HeaderProps {
   onOpenSidebar: () => void;
 }
 
-const rolNombre: Record<string, string> = {
-  A: 'Administrador',
-  S: 'Supervisor',
-  O: 'Operador',
-};
-
 export function Header({ onOpenSidebar }: HeaderProps) {
   const { usuarioActual, session, loading, error, recargarDatos } =
     useAgroData();
 
+  const rolConfig = getRolConfig(usuarioActual.TipUsu);
   const iniciales = `${usuarioActual.NomUsu?.[0] ?? 'U'}${
     usuarioActual.ApeUsu?.[0] ?? ''
   }`.toUpperCase();
@@ -42,9 +38,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
                 loading ? 'animate-ping' : 'animate-pulse'
               }`}
             />
-            <span>
-              {loading ? 'Sincronizando...' : 'Sistema en línea'}
-            </span>
+            <span>{loading ? 'Sincronizando...' : 'Sistema en línea'}</span>
           </div>
         )}
 
@@ -61,16 +55,19 @@ export function Header({ onOpenSidebar }: HeaderProps) {
 
       <div className="flex items-center gap-3.5">
         <div className="text-right hidden sm:block">
-          <p className="text-sm font-semibold text-slate-800 leading-tight">
-            {usuarioActual.NomUsu} {usuarioActual.ApeUsu}
-          </p>
+          <div className="flex items-center justify-end gap-2">
+            <p className="text-sm font-semibold text-slate-800 leading-tight">
+              {usuarioActual.NomUsu} {usuarioActual.ApeUsu}
+            </p>
+            <span
+              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${rolConfig.badgeStyle}`}
+            >
+              {rolConfig.nombre}
+            </span>
+          </div>
           <p className="text-xs text-slate-500 flex items-center justify-end gap-1 mt-0.5">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-            <span>
-              {session?.user?.email ??
-                rolNombre[usuarioActual.TipUsu] ??
-                'Usuario'}
-            </span>
+            <span>{session?.user?.email ?? rolConfig.nombre}</span>
           </p>
         </div>
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">

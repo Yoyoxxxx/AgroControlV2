@@ -13,12 +13,18 @@ import {
   LogOut,
   X,
   Leaf,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAgroData } from '../../hooks/useAgroData';
+import {
+  getRolConfig,
+  tieneAccesoARuta,
+  type ModuloRuta,
+} from '../../lib/roles';
 
 export interface NavItem {
   label: string;
-  path: string;
+  path: ModuloRuta;
   icon: ReactNode;
 }
 
@@ -80,7 +86,15 @@ const navDirectorios: NavItem[] = [
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const navigate = useNavigate();
-  const { cerrarSesion } = useAgroData();
+  const { cerrarSesion, usuarioActual } = useAgroData();
+
+  const rolConfig = getRolConfig(usuarioActual.TipUsu);
+  const operacionesPermitidas = navOperaciones.filter((item) =>
+    tieneAccesoARuta(usuarioActual.TipUsu, item.path)
+  );
+  const directoriosPermitidos = navDirectorios.filter((item) =>
+    tieneAccesoARuta(usuarioActual.TipUsu, item.path)
+  );
 
   const handleLogout = async () => {
     await cerrarSesion();
@@ -144,21 +158,41 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           </button>
         </div>
 
-        {/* Navegación */}
-        <nav className="flex-1 px-3.5 py-5 space-y-5 overflow-y-auto">
+        {/* Badge de Rol Activo */}
+        <div className="px-4 pt-4">
+          <div
+            className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 ${rolConfig.sidebarBadgeStyle}`}
+          >
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <div className="min-w-0">
+              <span className="block truncate leading-tight">
+                Rol: {rolConfig.nombre}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Navegación filtrada por rol */}
+        <nav className="flex-1 px-3.5 py-4 space-y-5 overflow-y-auto">
           <div>
             <p className="px-3.5 pb-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-300/60">
               Operaciones
             </p>
-            <div className="space-y-1">{renderLinks(navOperaciones)}</div>
+            <div className="space-y-1">
+              {renderLinks(operacionesPermitidas)}
+            </div>
           </div>
 
-          <div>
-            <p className="px-3.5 pb-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-300/60">
-              Directorios
-            </p>
-            <div className="space-y-1">{renderLinks(navDirectorios)}</div>
-          </div>
+          {directoriosPermitidos.length > 0 && (
+            <div>
+              <p className="px-3.5 pb-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-300/60">
+                Directorios
+              </p>
+              <div className="space-y-1">
+                {renderLinks(directoriosPermitidos)}
+              </div>
+            </div>
+          )}
         </nav>
 
         {/* Cerrar sesión */}

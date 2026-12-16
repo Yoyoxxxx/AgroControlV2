@@ -13,6 +13,7 @@ import { TransportistasPage } from '../pages/transportistas/TransportistasPage';
 import { UsuariosPage } from '../pages/usuarios/UsuariosPage';
 import { ReportesPage } from '../pages/reportes/ReportesPage';
 import { ProtectedRoute } from './ProtectedRoute';
+import { RoleRoute } from './RoleRoute';
 
 export function AppRouter() {
   return (
@@ -24,19 +25,36 @@ export function AppRouter() {
             <Route path="/login" element={<LoginPage />} />
           </Route>
 
-          {/* Rutas protegidas por Supabase Auth (Con Sidebar compartido) */}
+          {/* Rutas protegidas por sesión y rol (Con Sidebar compartido) */}
           <Route element={<ProtectedRoute />}>
             <Route element={<MainLayout />}>
-              <Route path="/home" element={<HomePage />} />
-              <Route path="/entregas" element={<EntregasPage />} />
-              <Route path="/inventario" element={<InventarioPage />} />
-              <Route path="/lotes" element={<LotesPage />} />
-              <Route path="/cultivos" element={<CultivosPage />} />
-              <Route path="/productos" element={<Navigate to="/cultivos" replace />} />
-              <Route path="/empresas" element={<EmpresasPage />} />
-              <Route path="/transportistas" element={<TransportistasPage />} />
-              <Route path="/usuarios" element={<UsuariosPage />} />
-              <Route path="/reportes" element={<ReportesPage />} />
+              {/* Módulos operativos: Administrador, Supervisor y Operador */}
+              <Route element={<RoleRoute allowedRoles={['A', 'S', 'O']} />}>
+                <Route path="/home" element={<HomePage />} />
+                <Route path="/entregas" element={<EntregasPage />} />
+                <Route path="/inventario" element={<InventarioPage />} />
+                <Route path="/lotes" element={<LotesPage />} />
+              </Route>
+
+              {/* Módulos de supervisión y catálogos: Administrador y Supervisor */}
+              <Route element={<RoleRoute allowedRoles={['A', 'S']} />}>
+                <Route path="/cultivos" element={<CultivosPage />} />
+                <Route
+                  path="/productos"
+                  element={<Navigate to="/cultivos" replace />}
+                />
+                <Route path="/reportes" element={<ReportesPage />} />
+                <Route path="/empresas" element={<EmpresasPage />} />
+                <Route
+                  path="/transportistas"
+                  element={<TransportistasPage />}
+                />
+              </Route>
+
+              {/* Gestión de Personal y Cuentas: Exclusivo Administrador */}
+              <Route element={<RoleRoute allowedRoles={['A']} />}>
+                <Route path="/usuarios" element={<UsuariosPage />} />
+              </Route>
             </Route>
           </Route>
 

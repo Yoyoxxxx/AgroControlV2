@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { X, Truck, Building2, Sprout, CalendarClock, Plus } from 'lucide-react';
 import { useAgroData } from '../../hooks/useAgroData';
+import { getRolConfig } from '../../lib/roles';
 import { EmpresaFormModal } from '../empresas/EmpresaFormModal';
 import { TransportistaFormModal } from '../transportistas/TransportistaFormModal';
 import {
@@ -88,7 +89,8 @@ export function EntregaFormModal({
   const [FecCrea, setFecCrea] = useState(() =>
     toDateTimeLocalValue(initialData?.FecCrea)
   );
-  const { agregarEmpresa, agregarTransportista } = useAgroData();
+  const { agregarEmpresa, agregarTransportista, usuarioActual } = useAgroData();
+  const rolConfig = getRolConfig(usuarioActual.TipUsu);
   const [isEmpresaModalOpen, setIsEmpresaModalOpen] = useState(false);
   const [isTransportistaModalOpen, setIsTransportistaModalOpen] =
     useState(false);
@@ -443,20 +445,22 @@ export function EntregaFormModal({
                       </option>
                     ))}
                   </select>
-                  <button
-                    type="button"
-                    onClick={() => setIsEmpresaModalOpen(true)}
-                    title="Registrar nueva empresa"
-                    aria-label="Registrar nueva empresa"
-                    className={`shrink-0 inline-flex items-center justify-center gap-1 h-[42px] px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                      empresas.length === 0
-                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/20'
-                        : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'
-                    }`}
-                  >
-                    <Plus className="w-4 h-4 stroke-[2.5]" />
-                    {empresas.length === 0 && <span>Nueva</span>}
-                  </button>
+                  {rolConfig.puedeGestionarEmpresas && (
+                    <button
+                      type="button"
+                      onClick={() => setIsEmpresaModalOpen(true)}
+                      title="Registrar nueva empresa"
+                      aria-label="Registrar nueva empresa"
+                      className={`shrink-0 inline-flex items-center justify-center gap-1 h-[42px] px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                        empresas.length === 0
+                          ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/20'
+                          : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'
+                      }`}
+                    >
+                      <Plus className="w-4 h-4 stroke-[2.5]" />
+                      {empresas.length === 0 && <span>Nueva</span>}
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -484,20 +488,22 @@ export function EntregaFormModal({
                       </option>
                     ))}
                   </select>
-                  <button
-                    type="button"
-                    onClick={() => setIsTransportistaModalOpen(true)}
-                    title="Registrar nuevo transportista"
-                    aria-label="Registrar nuevo transportista"
-                    className={`shrink-0 inline-flex items-center justify-center gap-1 h-[42px] px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                      transportistas.length === 0
-                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/20'
-                        : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'
-                    }`}
-                  >
-                    <Plus className="w-4 h-4 stroke-[2.5]" />
-                    {transportistas.length === 0 && <span>Nuevo</span>}
-                  </button>
+                  {rolConfig.puedeGestionarTransportistas && (
+                    <button
+                      type="button"
+                      onClick={() => setIsTransportistaModalOpen(true)}
+                      title="Registrar nuevo transportista"
+                      aria-label="Registrar nuevo transportista"
+                      className={`shrink-0 inline-flex items-center justify-center gap-1 h-[42px] px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                        transportistas.length === 0
+                          ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/20'
+                          : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'
+                      }`}
+                    >
+                      <Plus className="w-4 h-4 stroke-[2.5]" />
+                      {transportistas.length === 0 && <span>Nuevo</span>}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
